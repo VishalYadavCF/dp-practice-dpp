@@ -1,0 +1,521 @@
+<title>Codeforces DP Ladder — 1000 → 1200</title>
+<style>
+  :root{
+    --bg:#eef2f1;
+    --surface:#ffffff;
+    --surface-2:#e4e9e7;
+    --ink:#122023;
+    --ink-muted:#54666a;
+    --border:#cdd7d5;
+    --rung-1:#2f6f8f;   /* 1D / state machine */
+    --rung-2:#3f7d63;   /* knapsack */
+    --rung-3:#8a6c2f;   /* grid */
+    --rung-4:#6a4f8a;   /* multi-sequence */
+    --rung-5:#a15a3a;   /* bitmask */
+    --rung-6:#3a6b8a;   /* digit dp */
+    --rung-7:#5c7a3a;   /* tree dp */
+    --rung-8:#8a3a5c;   /* ds-optimized */
+    --rung-9:#4a4a7a;   /* graph state */
+    --easy:#3f7d5a;
+    --medium:#a1782f;
+    --hard:#a1402f;
+    --focus:#2f6f8f;
+    --font-display:'Iowan Old Style','Palatino Linotype','URW Palladio L',P052,Georgia,serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1517;
+      --surface:#161e21;
+      --surface-2:#1d2629;
+      --ink:#e7edee;
+      --ink-muted:#94a5a9;
+      --border:#2b373b;
+      --rung-1:#6fb2d6; --rung-2:#7ec9a8; --rung-3:#d6ac5e;
+      --rung-4:#b39bde; --rung-5:#e08c66; --rung-6:#6fa8d6;
+      --rung-7:#9dc06a; --rung-8:#dd85ac; --rung-9:#9797df;
+      --easy:#7ec9a8; --medium:#d6ac5e; --hard:#e08c66;
+      --focus:#6fb2d6;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1517; --surface:#161e21; --surface-2:#1d2629;
+    --ink:#e7edee; --ink-muted:#94a5a9; --border:#2b373b;
+    --rung-1:#6fb2d6; --rung-2:#7ec9a8; --rung-3:#d6ac5e;
+    --rung-4:#b39bde; --rung-5:#e08c66; --rung-6:#6fa8d6;
+    --rung-7:#9dc06a; --rung-8:#dd85ac; --rung-9:#9797df;
+    --easy:#7ec9a8; --medium:#d6ac5e; --hard:#e08c66;
+    --focus:#6fb2d6;
+  }
+  :root[data-theme="light"]{
+    --bg:#eef2f1; --surface:#ffffff; --surface-2:#e4e9e7;
+    --ink:#122023; --ink-muted:#54666a; --border:#cdd7d5;
+    --rung-1:#2f6f8f; --rung-2:#3f7d63; --rung-3:#8a6c2f;
+    --rung-4:#6a4f8a; --rung-5:#a15a3a; --rung-6:#3a6b8a;
+    --rung-7:#5c7a3a; --rung-8:#8a3a5c; --rung-9:#4a4a7a;
+    --easy:#3f7d5a; --medium:#a1782f; --hard:#a1402f;
+    --focus:#2f6f8f;
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+    max-width:920px;
+    margin:0 auto;
+    padding:2.5rem 1.25rem 5rem;
+  }
+  ::selection{background:var(--focus);color:var(--surface);}
+  a{color:var(--focus);}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+
+  header.page-head{
+    display:flex;
+    flex-direction:column;
+    gap:0.6rem;
+    padding-bottom:1.6rem;
+    border-bottom:1px solid var(--border);
+    margin-bottom:1.8rem;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.09em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(1.8rem,4vw,2.5rem);
+    margin:0;
+    text-wrap:balance;
+    letter-spacing:-0.01em;
+  }
+  h1 .arrow{color:var(--ink-muted);font-weight:400;padding:0 0.3rem;}
+  .subhead{
+    color:var(--ink-muted);
+    font-size:0.98rem;
+    max-width:62ch;
+  }
+
+  .progress-bar-wrap{
+    display:flex;
+    align-items:center;
+    gap:0.9rem;
+    margin-top:0.6rem;
+    font-family:var(--font-mono);
+    font-size:0.82rem;
+    color:var(--ink-muted);
+  }
+  .progress-track{
+    flex:1;
+    height:8px;
+    border-radius:5px;
+    background:var(--surface-2);
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--rung-1),var(--rung-9));
+    transition:width 0.35s ease;
+  }
+  #progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+  nav.toc{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:0.4rem 1rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1rem 1.2rem;
+    margin-bottom:2.2rem;
+  }
+  nav.toc a{
+    display:flex;
+    align-items:baseline;
+    gap:0.5rem;
+    text-decoration:none;
+    color:var(--ink);
+    font-size:0.88rem;
+    padding:0.15rem 0;
+  }
+  nav.toc a:hover{color:var(--focus);}
+  .toc-num{
+    font-family:var(--font-mono);
+    color:var(--ink-muted);
+    font-size:0.78rem;
+    width:1.1rem;
+  }
+  .toc-dot{width:8px;height:8px;border-radius:50%;flex:none;}
+
+  section.pattern{
+    margin-bottom:2.6rem;
+    scroll-margin-top:1rem;
+  }
+  .pattern-head{
+    display:flex;
+    align-items:baseline;
+    gap:0.7rem;
+    border-left:3px solid var(--accent);
+    padding-left:0.85rem;
+    margin-bottom:0.35rem;
+  }
+  .pattern-num{
+    font-family:var(--font-mono);
+    color:var(--accent);
+    font-size:0.85rem;
+  }
+  h2{
+    font-family:var(--font-display);
+    font-size:1.35rem;
+    font-weight:600;
+    margin:0;
+    color:var(--ink);
+  }
+  .pattern-note{
+    color:var(--ink-muted);
+    font-size:0.88rem;
+    padding-left:0.85rem;
+    margin:0 0 0.9rem;
+    max-width:68ch;
+  }
+
+  .rung-group{margin-bottom:0.5rem;}
+  .rung-label{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.07em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+    margin:0.9rem 0 0.4rem 0.85rem;
+  }
+  ul.problems{
+    list-style:none;
+    margin:0 0 0 0.85rem;
+    padding:0;
+    border-left:1px dashed var(--border);
+  }
+  .problem-row{
+    display:flex;
+    align-items:flex-start;
+    gap:0.7rem;
+    padding:0.5rem 0 0.5rem 0.9rem;
+    border-bottom:1px solid var(--border);
+  }
+  ul.problems li:last-child .problem-row{border-bottom:none;}
+  input[type="checkbox"]{
+    appearance:none;
+    width:17px;height:17px;
+    border:1.5px solid var(--border);
+    border-radius:4px;
+    margin-top:0.2rem;
+    flex:none;
+    cursor:pointer;
+    background:var(--surface);
+    display:grid;
+    place-content:center;
+  }
+  input[type="checkbox"]::after{
+    content:"";
+    width:9px;height:9px;
+    border-radius:2px;
+    background:var(--accent);
+    transform:scale(0);
+    transition:transform 0.12s ease;
+  }
+  input[type="checkbox"]:checked::after{transform:scale(1);}
+  input[type="checkbox"]:checked{border-color:var(--accent);}
+  .problem-row.done .problem-title{color:var(--ink-muted);text-decoration:line-through;text-decoration-color:var(--border);}
+
+  .problem-main{flex:1;min-width:0;}
+  .problem-title-line{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:0.5rem;
+    row-gap:0.15rem;
+  }
+  .problem-title{
+    font-weight:600;
+    font-size:0.95rem;
+    text-decoration:none;
+    color:var(--ink);
+  }
+  .problem-title:hover{color:var(--accent);}
+  .diff{
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    font-weight:700;
+    letter-spacing:0.03em;
+    padding:0.05rem 0.4rem;
+    border-radius:4px;
+    border:1px solid currentColor;
+  }
+  .diff.Easy{color:var(--easy);}
+  .diff.Medium{color:var(--medium);}
+  .diff.Hard{color:var(--hard);}
+  .problem-meta{
+    font-size:0.78rem;
+    color:var(--ink-muted);
+    margin-top:0.15rem;
+  }
+  .problem-meta code{
+    font-family:var(--font-mono);
+    background:var(--surface-2);
+    padding:0.03rem 0.3rem;
+    border-radius:3px;
+    font-size:0.74rem;
+  }
+
+  .prereq-note{
+    margin:0.6rem 0 0.6rem 0.85rem;
+    padding:0.6rem 0.8rem;
+    background:var(--surface);
+    border:1px dashed var(--border);
+    border-radius:8px;
+    font-size:0.85rem;
+    color:var(--ink-muted);
+  }
+  .prereq-note a{color:var(--accent);}
+
+  footer{
+    margin-top:3rem;
+    padding-top:1.3rem;
+    border-top:1px solid var(--border);
+    font-size:0.8rem;
+    color:var(--ink-muted);
+    font-family:var(--font-mono);
+    line-height:1.7;
+  }
+
+  @media (max-width:520px){
+    body{padding:1.6rem 1rem 4rem;}
+    nav.toc{grid-template-columns:1fr;}
+  }
+</style>
+
+<header class="page-head">
+  <span class="eyebrow">Codeforces practice ladder · 01 of 04 · newest rated problems first</span>
+  <h1>Dynamic Programming<span class="arrow">·</span>1000 <span class="arrow">→</span> 1200</h1>
+  <p class="subhead">The 60 most recent Codeforces problems tagged <code>dp</code> with a rating of 1000–1200, grouped into nine DP variants. Newest contest first inside every group (contest 1472–2252). At this rating the intended solution is often a greedy that <em>is</em> a collapsed DP — write the recurrence first, then collapse it. Work a variant top to bottom before moving on.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="progress-label">0 / 0 solved</span>
+  </div>
+</header>
+
+<nav class="toc" id="toc"></nav>
+
+<main id="ladder"></main>
+
+<footer>
+  Data: codeforces.com/api/problemset.problems?tags=dp — 2,524 tagged problems, filtered to rating 1000–1200 (97 matches), sorted by contest ID descending, top 60 taken. Solve counts are as of the fetch. April-Fools/<code>*special</code> problems excluded.<br>
+  Checkboxes persist locally in this browser (localStorage) — nothing is sent anywhere.
+</footer>
+
+<script>
+const DATA = [
+  {
+    id:"linear", accent:"--rung-1", title:"Linear 1D DP — Running State, Prefix & Suffix",
+    note:"One array, one sweep, one accumulator. dp[i] depends only on dp[i-1] (or the suffix mirror). Every harder pattern below is this loop with a fatter state, so make it reflexive first.",
+    items:[
+        {t:"Yarik and Array", c:"1899", x:"C", r:1100, d:"Medium", meta:"<code>1899C</code> · rating 1100 · 38,045 solved · Kadane with a parity constraint — extend or restart at each index."},
+        {t:"Fun with Even Subarrays", c:"1631", x:"B", r:1100, d:"Medium", meta:"<code>1631B</code> · rating 1100 · 28,450 solved · Suffix chain: how far back does the all-equal block reach from i?"},
+        {t:"Monsters Attack!", c:"1923", x:"B", r:1100, d:"Medium", meta:"<code>1923B</code> · rating 1100 · 20,136 solved · Prefix accumulation of damage vs. incoming HP; one pass, one running surplus."},
+        {t:"Maximum Sum", c:"1946", x:"B", r:1100, d:"Medium", meta:"<code>1946B</code> · rating 1100 · 23,965 solved · Prefix sums plus best-subarray — combine two independent 1D sweeps."},
+        {t:"Move to the End", c:"2104", x:"B", r:1000, d:"Easy", meta:"<code>2104B</code> · rating 1000 · 21,414 solved · Prefix max and suffix max computed separately, then joined at each split."},
+        {t:"Pushing Balls", c:"2090", x:"B", r:1000, d:"Easy", meta:"<code>2090B</code> · rating 1000 · 16,930 solved · A single running counter is the whole DP state."},
+        {t:"Replace and Keep Sorted", c:"1485", x:"B", r:1200, d:"Hard", meta:"<code>1485B</code> · rating 1200 · 18,041 solved · Positions are independent given neighbours — the classic 'sum over i of local choices' shape."},
+        {t:"Basil's Garden", c:"1987", x:"C", r:1200, d:"Hard", meta:"<code>1987C</code> · rating 1200 · 21,208 solved · Run the recurrence backwards: dp[i] from dp[i+1] is trivial, forwards is not."},
+    ]
+  },
+  {
+    id:"takeskip", accent:"--rung-2", title:"Take-or-Skip & Adjacent-Choice DP",
+    note:"Two options per element (use it / drop it, flip it / keep it) with the choice constrained by the previous element. This is the House-Robber skeleton in Codeforces clothing.",
+    items:[
+        {t:"Skibidus and Fanum Tax (easy version)", c:"2065", x:"C1", r:1100, d:"Medium", meta:"<code>2065C1</code> · rating 1100 · 28,532 solved · Keep a[i] or replace it with b-a[i]; greedy on the smaller feasible value is the dp[i] argmin."},
+        {t:"Array Fix", c:"1948", x:"B", r:1100, d:"Medium", meta:"<code>1948B</code> · rating 1100 · 26,609 solved · At each index decide split-or-keep; a wrong choice is unrecoverable, so prove the local rule."},
+        {t:"Save the Magazines", c:"1743", x:"C", r:1100, d:"Medium", meta:"<code>1743C</code> · rating 1100 · 20,883 solved · Chain of take/skip over consecutive positions — dp over (index, took-previous)."},
+        {t:"Binary Removals", c:"1499", x:"B", r:1000, d:"Easy", meta:"<code>1499B</code> · rating 1000 · 22,160 solved · Keep a subsequence: dp over the last kept character's value."},
+        {t:"Negatives and Positives", c:"1791", x:"E", r:1100, d:"Medium", meta:"<code>1791E</code> · rating 1100 · 44,083 solved · Pair up sign flips — dp collapses to a parity + sorted-prefix argument."},
+        {t:"Making Towers", c:"1706", x:"B", r:1100, d:"Medium", meta:"<code>1706B</code> · rating 1100 · 17,640 solved · dp over the last position of each value, keyed by index parity."},
+        {t:"Dice Roll Sequence", c:"2195", x:"C", r:1100, d:"Medium", meta:"<code>2195C</code> · rating 1100 · 22,371 solved · Each roll's choice is bounded by the previous roll — the transition is the whole problem."},
+    ]
+  },
+  {
+    id:"partition", accent:"--rung-3", title:"Segment Partition & String-Cut DP",
+    note:"Cut the sequence into pieces and score the pieces. dp[i] = best over j < i of dp[j] + cost(j+1..i) — then look for the greedy collapse that makes it O(n).",
+    items:[
+        {t:"Need More Arrays", c:"2114", x:"C", r:1000, d:"Easy", meta:"<code>2114C</code> · rating 1000 · 31,792 solved · Minimum number of segments under a distinct-count budget — greedy cut is the collapsed dp."},
+        {t:"Binary Cut", c:"1971", x:"D", r:1100, d:"Medium", meta:"<code>1971D</code> · rating 1100 · 31,160 solved · Cut a binary string into rearrangeable pieces; count maximal blocks."},
+        {t:"Sort", c:"1996", x:"C", r:1200, d:"Hard", meta:"<code>1996C</code> · rating 1200 · 28,616 solved · Prefix character counts per position let you answer any [l,r] partition query in O(26)."},
+        {t:"MAX-MEX Cut", c:"1566", x:"C", r:1000, d:"Easy", meta:"<code>1566C</code> · rating 1000 · 19,245 solved · Cut into segments to maximize MEX contribution — small-state bitmask over {0,1}."},
+        {t:"MEX and Array", c:"1637", x:"B", r:1100, d:"Medium", meta:"<code>1637B</code> · rating 1100 · 15,515 solved · Sum over all subarrays: flip the loop and count each element's contribution."},
+        {t:"ABAB Construction", c:"2202", x:"B", r:1200, d:"Hard", meta:"<code>2202B</code> · rating 1200 · 12,728 solved · Construct a string satisfying prefix constraints — the invariant is the dp state."},
+        {t:"Two Binary Strings", c:"1861", x:"B", r:1000, d:"Easy", meta:"<code>1861B</code> · rating 1000 · 24,337 solved · Two binary strings: dp on whether a valid cut point survives up to i."},
+    ]
+  },
+  {
+    id:"knapsack", accent:"--rung-4", title:"Knapsack, Coins & Bounded Choices",
+    note:"'Reach exactly X' or 'pay the minimum for X' with a fixed item set. At this rating the item set is tiny, so a bounded-brute-force over small counts plus a greedy tail is usually the intended dp.",
+    items:[
+        {t:"Yet Another Coin Problem", c:"1934", x:"B", r:1200, d:"Hard", meta:"<code>1934B</code> · rating 1200 · 22,457 solved · Coin set {1,3,6,10,15} — bound each small denomination, then greedy. Textbook bounded knapsack."},
+        {t:"Nezzar and Lucky Number", c:"1478", x:"B", r:1100, d:"Medium", meta:"<code>1478B</code> · rating 1100 · 19,092 solved · Reachability of n as a sum of numbers containing digit d — dp over residues mod d."},
+        {t:"Raspberries", c:"1883", x:"C", r:1000, d:"Easy", meta:"<code>1883C</code> · rating 1000 · 55,192 solved · Minimum insertions to make the product divisible by k — pick the cheapest single fix per prime."},
+        {t:"Fibonacci Cubes", c:"2111", x:"B", r:1100, d:"Medium", meta:"<code>2111B</code> · rating 1100 · 18,339 solved · Which subset sums of Fibonacci cubes are reachable? Precompute, then answer per query."},
+        {t:"Two Large Bags", c:"2067", x:"B", r:1200, d:"Hard", meta:"<code>2067B</code> · rating 1200 · 19,508 solved · Two bags: bounded enumeration over one bag's content, greedy on the rest."},
+        {t:"Subsequence Addition (Easy Version)", c:"1807", x:"G1", r:1100, d:"Medium", meta:"<code>1807G1</code> · rating 1100 · 22,819 solved · Reachable-sum dp: sort, then prefix sum is the reachability frontier."},
+        {t:"Subsequence Addition (Hard Version)", c:"1807", x:"G2", r:1100, d:"Medium", meta:"<code>1807G2</code> · rating 1100 · 29,853 solved · Same recurrence, tighter bound — the hard version forces you to state the invariant."},
+    ]
+  },
+  {
+    id:"digit", accent:"--rung-5", title:"Digit & Modular-State DP",
+    note:"State is (position, carry / residue / digit-sum) instead of an array index. The 1000–1200 versions are shallow, but they build the reflex for real digit DP later.",
+    items:[
+        {t:"Uninteresting Number", c:"2050", x:"C", r:1200, d:"Hard", meta:"<code>2050C</code> · rating 1200 · 25,791 solved · Per-digit choice affecting the sum mod 9 — enumerate the tiny state space exactly."},
+        {t:"Vlad and a Sum of Sum of Digits", c:"1926", x:"C", r:1200, d:"Hard", meta:"<code>1926C</code> · rating 1200 · 33,637 solved · Prefix sums over digit-sum(i) — precompute once, answer all queries."},
+        {t:"Beautiful Numbers", c:"2203", x:"B", r:1000, d:"Easy", meta:"<code>2203B</code> · rating 1000 · 16,564 solved · Bit-level construction: decide each bit given the constraint carried from higher bits."},
+        {t:"Yaroslav and Productivity", c:"2244", x:"D", r:1200, d:"Hard", meta:"<code>2244D</code> · rating 1200 · 12,860 solved · Number-theoretic state per step; the transition is a divisor/gcd relation."},
+        {t:"An Alternative Way", c:"2241", x:"D", r:1100, d:"Medium", meta:"<code>2241D</code> · rating 1100 · 16,417 solved · Counting via a modular relation — set up the recurrence before touching code."},
+    ]
+  },
+  {
+    id:"counting", accent:"--rung-6", title:"Counting & Combinatorial DP",
+    note:"The answer is a count, not an optimum. Same recurrences, but you sum instead of max — and off-by-one double-counting replaces 'wrong answer' as the main failure mode.",
+    items:[
+        {t:"Binomial Coefficients, Kind Of", c:"2025", x:"B", r:1100, d:"Medium", meta:"<code>2025B</code> · rating 1100 · 19,922 solved · Implement the *wrong* binomial recurrence deliberately — pure recurrence reading practice."},
+        {t:"Production of Snowmen", c:"2182", x:"C", r:1200, d:"Hard", meta:"<code>2182C</code> · rating 1200 · 16,525 solved · Combinatorial count with a brute-forced outer parameter."},
+        {t:"Erase First or Second Letter", c:"1917", x:"B", r:1100, d:"Medium", meta:"<code>1917B</code> · rating 1100 · 39,572 solved · Count distinct results of a prefix operation — dp over first-occurrence positions."},
+        {t:"Delete Two Elements", c:"1598", x:"C", r:1200, d:"Hard", meta:"<code>1598C</code> · rating 1200 · 24,057 solved · Count pairs by residue class — bucket-then-choose-2 is the collapsed dp."},
+        {t:"Red-Black Pairs", c:"2225", x:"C", r:1100, d:"Medium", meta:"<code>2225C</code> · rating 1100 · 14,391 solved · Count valid pairs after a greedy matching; watch the double-count."},
+        {t:"Niko's Tactical Cards", c:"2173", x:"B", r:1100, d:"Medium", meta:"<code>2173B</code> · rating 1100 · 19,017 solved · Counting argument over card values; find the closed form the dp converges to."},
+        {t:"Against the Difference", c:"2135", x:"A", r:1200, d:"Hard", meta:"<code>2135A</code> · rating 1200 · 21,188 solved · LIS-flavoured dp accelerated by a data structure — the 'dp + DS' bridge problem of this ladder."},
+    ]
+  },
+  {
+    id:"reach", accent:"--rung-7", title:"Reachability & Set-State DP",
+    note:"dp[i] is a boolean or a small set, not a number: 'can I stand here?', 'which values are alive after step k?'. Propagate the set forward; never search backwards.",
+    items:[
+        {t:"Test of Love", c:"1992", x:"D", r:1200, d:"Hard", meta:"<code>1992D</code> · rating 1200 · 24,637 solved · Boolean reachability with a jump budget — dp over (position, swim used)."},
+        {t:"Rudolf and the Ball Game", c:"1941", x:"D", r:1200, d:"Hard", meta:"<code>1941D</code> · rating 1200 · 21,370 solved · Track the set of possible ball positions after each pass — set-state dp, verbatim."},
+        {t:"Huge Pile", c:"2184", x:"C", r:1100, d:"Medium", meta:"<code>2184C</code> · rating 1100 · 23,357 solved · Reachability on an implicit graph plus a monotone check."},
+        {t:"Penalty", c:"1553", x:"C", r:1200, d:"Hard", meta:"<code>1553C</code> · rating 1200 · 20,090 solved · Enumerate all 2^k outcome masks and test each — brute-force over the state space."},
+        {t:"Another Permutation Problem", c:"1859", x:"C", r:1200, d:"Hard", meta:"<code>1859C</code> · rating 1200 · 18,920 solved · Enumerate a bounded family of candidate states; prove the bound, then brute force it."},
+    ]
+  },
+  {
+    id:"tree", accent:"--rung-8", title:"Tree, Graph & Memoized-Recursion DP",
+    note:"Same recurrence, but the index is a node and the 'previous' is a child or a functional-graph successor. Memoize; the recursion tree is exponential without it.",
+    items:[
+        {t:"Apple Tree", c:"1843", x:"D", r:1200, d:"Hard", meta:"<code>1843D</code> · rating 1200 · 22,421 solved · Count leaf pairs per subtree — classic post-order tree DP."},
+        {t:"Sakurako's Hobby", c:"2008", x:"D", r:1100, d:"Medium", meta:"<code>2008D</code> · rating 1100 · 23,987 solved · Functional graph: memoize each cycle's answer once, then propagate to its tails."},
+        {t:"Long Jumps", c:"1472", x:"C", r:1100, d:"Medium", meta:"<code>1472C</code> · rating 1100 · 36,072 solved · Suffix dp on a jump graph: dp[i] = a[i] + dp[i + a[i]]."},
+        {t:"Gold Rush", c:"1829", x:"D", r:1000, d:"Easy", meta:"<code>1829D</code> · rating 1000 · 35,214 solved · Memoized recursion over a ternary split — the state count is small, prove it."},
+        {t:"Product of Binary Decimals", c:"1950", x:"D", r:1100, d:"Medium", meta:"<code>1950D</code> · rating 1100 · 26,834 solved · Recursive divisibility reduction with memoization on the value."},
+    ]
+  },
+  {
+    id:"hybrid", accent:"--rung-9", title:"Game DP & Greedy-DP Hybrids",
+    note:"Where the dp meets something else: minimax turn parity, a two-pointer window, or a sort-then-sweep. The hardest habit here is proving the greedy collapse instead of guessing it.",
+    items:[
+        {t:"Even-Odd Game", c:"1472", x:"D", r:1200, d:"Hard", meta:"<code>1472D</code> · rating 1200 · 31,267 solved · Minimax with turn parity — dp[turn] over a sorted list; the exchange argument is the proof."},
+        {t:"First or Second", c:"2178", x:"C", r:1200, d:"Hard", meta:"<code>2178C</code> · rating 1200 · 16,915 solved · Two-player choice; work out who controls the last move."},
+        {t:"Boring Day", c:"1982", x:"C", r:1200, d:"Hard", meta:"<code>1982C</code> · rating 1200 · 22,377 solved · Two pointers over a sliding window feeding a dp counter."},
+        {t:"Collecting Game", c:"1904", x:"B", r:1100, d:"Medium", meta:"<code>1904B</code> · rating 1100 · 30,763 solved · Sort, then extend a reachable prefix — binary search finds the fixed point."},
+        {t:"Three Activities", c:"1914", x:"D", r:1200, d:"Hard", meta:"<code>1914D</code> · rating 1200 · 41,670 solved · Bounded brute force over top-3 candidates per column; a dp bound in disguise."},
+        {t:"Rudolf and the Another Competition", c:"1846", x:"C", r:1200, d:"Hard", meta:"<code>1846C</code> · rating 1200 · 21,850 solved · Sort by a derived key, then sweep — the classic 'greedy is the dp' problem."},
+        {t:"Always Changing", c:"2252", x:"B", r:1100, d:"Medium", meta:"<code>2252B</code> · rating 1100 · 11,815 solved · Alternating-state scan over a string; two running counters."},
+        {t:"Mickey Mouse Constructive", c:"2211", x:"B", r:1100, d:"Medium", meta:"<code>2211B</code> · rating 1100 · 13,131 solved · Constructive: find the invariant, then the construction is a one-pass sweep."},
+        {t:"Rudolf and 121", c:"1941", x:"B", r:1000, d:"Easy", meta:"<code>1941B</code> · rating 1000 · 35,520 solved · Sliding fixed-shape operation left to right — the choice at i is forced."},
+    ]
+  },
+];
+
+const tocEl = document.getElementById('toc');
+const ladderEl = document.getElementById('ladder');
+let allKeys = [];
+
+DATA.forEach((section, idx) => {
+  const accentVar = `var(${section.accent})`;
+
+  const a = document.createElement('a');
+  a.href = `#${section.id}`;
+  a.innerHTML = `<span class="toc-num">${String(idx+1).padStart(2,'0')}</span><span class="toc-dot" style="background:${accentVar}"></span>${section.title}`;
+  tocEl.appendChild(a);
+
+  const sec = document.createElement('section');
+  sec.className = 'pattern';
+  sec.id = section.id;
+  sec.style.setProperty('--accent', accentVar);
+
+  const items = section.items.map(p => {
+    const key = p.c + p.x;
+    allKeys.push(key);
+    const url = `https://codeforces.com/problemset/problem/${p.c}/${p.x}`;
+    return `<li><div class="problem-row" data-slug="${key}">
+      <input type="checkbox" data-slug="${key}" aria-label="Mark ${p.t} as solved">
+      <div class="problem-main">
+        <div class="problem-title-line">
+          <a class="problem-title" href="${url}" target="_blank" rel="noopener">${p.t}</a>
+          <span class="diff ${p.d}">${p.r}</span>
+        </div>
+        <div class="problem-meta">${p.meta}</div>
+      </div>
+    </div></li>`;
+  }).join('');
+
+  sec.innerHTML = `
+    <div class="pattern-head">
+      <span class="pattern-num">${String(idx+1).padStart(2,'0')}</span>
+      <h2>${section.title}</h2>
+    </div>
+    <p class="pattern-note">${section.note}</p>
+    <p class="rung-label">${section.items.length} problems</p>
+    <ul class="problems">${items}</ul>
+  `;
+  ladderEl.appendChild(sec);
+});
+
+const STORAGE_KEY = 'cfDpLadderProgress_1000to1200';
+function loadDone(){
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
+  catch(e){ return new Set(); }
+}
+function saveDone(done){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch(e){}
+}
+let done = loadDone();
+
+function updateProgress(){
+  const total = allKeys.length;
+  const solved = allKeys.filter(k => done.has(k)).length;
+  document.getElementById('progress-label').textContent = `${solved} / ${total} solved`;
+  document.getElementById('progress-fill').style.width = total ? `${(solved/total)*100}%` : '0%';
+}
+
+document.querySelectorAll('input[type="checkbox"][data-slug]').forEach(cb => {
+  const key = cb.dataset.slug;
+  if (done.has(key)) {
+    cb.checked = true;
+    const row = cb.closest('.problem-row');
+    if (row) row.classList.add('done');
+  }
+  cb.addEventListener('change', () => {
+    if (cb.checked) done.add(key); else done.delete(key);
+    saveDone(done);
+    const row = cb.closest('.problem-row');
+    if (row) row.classList.toggle('done', cb.checked);
+    updateProgress();
+  });
+});
+
+updateProgress();
+</script>

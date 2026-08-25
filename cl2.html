@@ -1,0 +1,521 @@
+<title>Codeforces DP Ladder — 1300 → 1400</title>
+<style>
+  :root{
+    --bg:#eef2f1;
+    --surface:#ffffff;
+    --surface-2:#e4e9e7;
+    --ink:#122023;
+    --ink-muted:#54666a;
+    --border:#cdd7d5;
+    --rung-1:#2f6f8f;   /* 1D / state machine */
+    --rung-2:#3f7d63;   /* knapsack */
+    --rung-3:#8a6c2f;   /* grid */
+    --rung-4:#6a4f8a;   /* multi-sequence */
+    --rung-5:#a15a3a;   /* bitmask */
+    --rung-6:#3a6b8a;   /* digit dp */
+    --rung-7:#5c7a3a;   /* tree dp */
+    --rung-8:#8a3a5c;   /* ds-optimized */
+    --rung-9:#4a4a7a;   /* graph state */
+    --easy:#3f7d5a;
+    --medium:#a1782f;
+    --hard:#a1402f;
+    --focus:#2f6f8f;
+    --font-display:'Iowan Old Style','Palatino Linotype','URW Palladio L',P052,Georgia,serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1517;
+      --surface:#161e21;
+      --surface-2:#1d2629;
+      --ink:#e7edee;
+      --ink-muted:#94a5a9;
+      --border:#2b373b;
+      --rung-1:#6fb2d6; --rung-2:#7ec9a8; --rung-3:#d6ac5e;
+      --rung-4:#b39bde; --rung-5:#e08c66; --rung-6:#6fa8d6;
+      --rung-7:#9dc06a; --rung-8:#dd85ac; --rung-9:#9797df;
+      --easy:#7ec9a8; --medium:#d6ac5e; --hard:#e08c66;
+      --focus:#6fb2d6;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1517; --surface:#161e21; --surface-2:#1d2629;
+    --ink:#e7edee; --ink-muted:#94a5a9; --border:#2b373b;
+    --rung-1:#6fb2d6; --rung-2:#7ec9a8; --rung-3:#d6ac5e;
+    --rung-4:#b39bde; --rung-5:#e08c66; --rung-6:#6fa8d6;
+    --rung-7:#9dc06a; --rung-8:#dd85ac; --rung-9:#9797df;
+    --easy:#7ec9a8; --medium:#d6ac5e; --hard:#e08c66;
+    --focus:#6fb2d6;
+  }
+  :root[data-theme="light"]{
+    --bg:#eef2f1; --surface:#ffffff; --surface-2:#e4e9e7;
+    --ink:#122023; --ink-muted:#54666a; --border:#cdd7d5;
+    --rung-1:#2f6f8f; --rung-2:#3f7d63; --rung-3:#8a6c2f;
+    --rung-4:#6a4f8a; --rung-5:#a15a3a; --rung-6:#3a6b8a;
+    --rung-7:#5c7a3a; --rung-8:#8a3a5c; --rung-9:#4a4a7a;
+    --easy:#3f7d5a; --medium:#a1782f; --hard:#a1402f;
+    --focus:#2f6f8f;
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+    max-width:920px;
+    margin:0 auto;
+    padding:2.5rem 1.25rem 5rem;
+  }
+  ::selection{background:var(--focus);color:var(--surface);}
+  a{color:var(--focus);}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+
+  header.page-head{
+    display:flex;
+    flex-direction:column;
+    gap:0.6rem;
+    padding-bottom:1.6rem;
+    border-bottom:1px solid var(--border);
+    margin-bottom:1.8rem;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.09em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:clamp(1.8rem,4vw,2.5rem);
+    margin:0;
+    text-wrap:balance;
+    letter-spacing:-0.01em;
+  }
+  h1 .arrow{color:var(--ink-muted);font-weight:400;padding:0 0.3rem;}
+  .subhead{
+    color:var(--ink-muted);
+    font-size:0.98rem;
+    max-width:62ch;
+  }
+
+  .progress-bar-wrap{
+    display:flex;
+    align-items:center;
+    gap:0.9rem;
+    margin-top:0.6rem;
+    font-family:var(--font-mono);
+    font-size:0.82rem;
+    color:var(--ink-muted);
+  }
+  .progress-track{
+    flex:1;
+    height:8px;
+    border-radius:5px;
+    background:var(--surface-2);
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--rung-1),var(--rung-9));
+    transition:width 0.35s ease;
+  }
+  #progress-label{font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+  nav.toc{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:0.4rem 1rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1rem 1.2rem;
+    margin-bottom:2.2rem;
+  }
+  nav.toc a{
+    display:flex;
+    align-items:baseline;
+    gap:0.5rem;
+    text-decoration:none;
+    color:var(--ink);
+    font-size:0.88rem;
+    padding:0.15rem 0;
+  }
+  nav.toc a:hover{color:var(--focus);}
+  .toc-num{
+    font-family:var(--font-mono);
+    color:var(--ink-muted);
+    font-size:0.78rem;
+    width:1.1rem;
+  }
+  .toc-dot{width:8px;height:8px;border-radius:50%;flex:none;}
+
+  section.pattern{
+    margin-bottom:2.6rem;
+    scroll-margin-top:1rem;
+  }
+  .pattern-head{
+    display:flex;
+    align-items:baseline;
+    gap:0.7rem;
+    border-left:3px solid var(--accent);
+    padding-left:0.85rem;
+    margin-bottom:0.35rem;
+  }
+  .pattern-num{
+    font-family:var(--font-mono);
+    color:var(--accent);
+    font-size:0.85rem;
+  }
+  h2{
+    font-family:var(--font-display);
+    font-size:1.35rem;
+    font-weight:600;
+    margin:0;
+    color:var(--ink);
+  }
+  .pattern-note{
+    color:var(--ink-muted);
+    font-size:0.88rem;
+    padding-left:0.85rem;
+    margin:0 0 0.9rem;
+    max-width:68ch;
+  }
+
+  .rung-group{margin-bottom:0.5rem;}
+  .rung-label{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.07em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+    margin:0.9rem 0 0.4rem 0.85rem;
+  }
+  ul.problems{
+    list-style:none;
+    margin:0 0 0 0.85rem;
+    padding:0;
+    border-left:1px dashed var(--border);
+  }
+  .problem-row{
+    display:flex;
+    align-items:flex-start;
+    gap:0.7rem;
+    padding:0.5rem 0 0.5rem 0.9rem;
+    border-bottom:1px solid var(--border);
+  }
+  ul.problems li:last-child .problem-row{border-bottom:none;}
+  input[type="checkbox"]{
+    appearance:none;
+    width:17px;height:17px;
+    border:1.5px solid var(--border);
+    border-radius:4px;
+    margin-top:0.2rem;
+    flex:none;
+    cursor:pointer;
+    background:var(--surface);
+    display:grid;
+    place-content:center;
+  }
+  input[type="checkbox"]::after{
+    content:"";
+    width:9px;height:9px;
+    border-radius:2px;
+    background:var(--accent);
+    transform:scale(0);
+    transition:transform 0.12s ease;
+  }
+  input[type="checkbox"]:checked::after{transform:scale(1);}
+  input[type="checkbox"]:checked{border-color:var(--accent);}
+  .problem-row.done .problem-title{color:var(--ink-muted);text-decoration:line-through;text-decoration-color:var(--border);}
+
+  .problem-main{flex:1;min-width:0;}
+  .problem-title-line{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:0.5rem;
+    row-gap:0.15rem;
+  }
+  .problem-title{
+    font-weight:600;
+    font-size:0.95rem;
+    text-decoration:none;
+    color:var(--ink);
+  }
+  .problem-title:hover{color:var(--accent);}
+  .diff{
+    font-family:var(--font-mono);
+    font-size:0.68rem;
+    font-weight:700;
+    letter-spacing:0.03em;
+    padding:0.05rem 0.4rem;
+    border-radius:4px;
+    border:1px solid currentColor;
+  }
+  .diff.Easy{color:var(--easy);}
+  .diff.Medium{color:var(--medium);}
+  .diff.Hard{color:var(--hard);}
+  .problem-meta{
+    font-size:0.78rem;
+    color:var(--ink-muted);
+    margin-top:0.15rem;
+  }
+  .problem-meta code{
+    font-family:var(--font-mono);
+    background:var(--surface-2);
+    padding:0.03rem 0.3rem;
+    border-radius:3px;
+    font-size:0.74rem;
+  }
+
+  .prereq-note{
+    margin:0.6rem 0 0.6rem 0.85rem;
+    padding:0.6rem 0.8rem;
+    background:var(--surface);
+    border:1px dashed var(--border);
+    border-radius:8px;
+    font-size:0.85rem;
+    color:var(--ink-muted);
+  }
+  .prereq-note a{color:var(--accent);}
+
+  footer{
+    margin-top:3rem;
+    padding-top:1.3rem;
+    border-top:1px solid var(--border);
+    font-size:0.8rem;
+    color:var(--ink-muted);
+    font-family:var(--font-mono);
+    line-height:1.7;
+  }
+
+  @media (max-width:520px){
+    body{padding:1.6rem 1rem 4rem;}
+    nav.toc{grid-template-columns:1fr;}
+  }
+</style>
+
+<header class="page-head">
+  <span class="eyebrow">Codeforces practice ladder · 02 of 04 · newest rated problems first</span>
+  <h1>Dynamic Programming<span class="arrow">·</span>1300 <span class="arrow">→</span> 1400</h1>
+  <p class="subhead">The 60 most recent Codeforces problems tagged <code>dp</code> at rating 1300–1400, grouped into nine DP variants (contest 1470–2248). This is where the state stops being a single number: two-state sequences, tree recursion, and transitions that need a two-pointer or a BIT to evaluate. The greedy collapses are still here — but now you have to prove them.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="progress-label">0 / 0 solved</span>
+  </div>
+</header>
+
+<nav class="toc" id="toc"></nav>
+
+<main id="ladder"></main>
+
+<footer>
+  Data: codeforces.com/api/problemset.problems?tags=dp — 2,524 tagged problems, filtered to rating 1300–1400 (116 matches), sorted by contest ID descending, top 60 taken. Solve counts are as of the fetch. <code>*special</code> problems excluded. Band starts at 1300 so it does not overlap cl1.<br>
+  Checkboxes persist locally in this browser (localStorage) — nothing is sent anywhere.
+</footer>
+
+<script>
+const DATA = [
+  {
+    id:"twostate", accent:"--rung-1", title:"Two-State Sequence DP — dp[i][state]",
+    note:"The single most common shape in this band: one index plus one bit of carried state (took-previous, last-was-A, sign-used). If you can write dp[i][0..1] without thinking, half of this ladder is already solved.",
+    items:[
+        {t:"Grouping Increases", c:"1919", x:"C", r:1400, d:"Hard", meta:"<code>1919C</code> · rating 1400 · 30,727 solved · The canonical one — dp over the two pile-top values. Learn this before the rest of the section."},
+        {t:"Magnitude (Easy Version)", c:"1984", x:"C1", r:1300, d:"Medium", meta:"<code>1984C1</code> · rating 1300 · 20,687 solved · dp[i][used-the-abs] — two states, one sweep. The hard version needs the same recurrence plus counting."},
+        {t:"Unstable String", c:"1535", x:"C", r:1400, d:"Hard", meta:"<code>1535C</code> · rating 1400 · 18,026 solved · dp[i][last char treated as 0/1]; sum the best over both states."},
+        {t:"Hamiltonian Wall", c:"1766", x:"C", r:1300, d:"Medium", meta:"<code>1766C</code> · rating 1300 · 15,145 solved · 2×n grid path where the state is which row you are in — two-state DP in disguise."},
+        {t:"Sakurako's Field Trip", c:"2033", x:"C", r:1400, d:"Hard", meta:"<code>2033C</code> · rating 1400 · 18,387 solved · Adjacent-choice: swap position i or not, state is the previous decision."},
+        {t:"Make Nonzero Sum (easy version)", c:"1753", x:"A1", r:1300, d:"Medium", meta:"<code>1753A1</code> · rating 1300 · 16,608 solved · Choose per adjacent pair whether to reverse — the pairs are independent, which is the collapse."},
+        {t:"Particles", c:"1844", x:"C", r:1300, d:"Medium", meta:"<code>1844C</code> · rating 1300 · 18,133 solved · dp[i][parity of index]; the two parities never interact."},
+    ]
+  },
+  {
+    id:"prefsuf", accent:"--rung-2", title:"Prefix / Suffix Split DP",
+    note:"Precompute the answer for every prefix and every suffix, then join them at each split point. The trick is spotting that the two halves are independent — once they are, the O(n²) DP collapses to two O(n) sweeps.",
+    items:[
+        {t:"Remove the Ends", c:"2064", x:"C", r:1300, d:"Medium", meta:"<code>2064C</code> · rating 1300 · 18,250 solved · Take from the left or the right — prefix best + suffix best, maximized over the split."},
+        {t:"Seraphim the Owl", c:"1945", x:"D", r:1300, d:"Medium", meta:"<code>1945D</code> · rating 1300 · 17,542 solved · Suffix minimum cost combined with a prefix sum; the split point is the answer."},
+        {t:"Colorful Table", c:"1870", x:"C", r:1300, d:"Medium", meta:"<code>1870C</code> · rating 1300 · 13,323 solved · Prefix/suffix boundary of each value's occurrence range."},
+        {t:"Ice and Fire", c:"1774", x:"C", r:1300, d:"Medium", meta:"<code>1774C</code> · rating 1300 · 13,388 solved · Suffix counting of valid segments after a sign flip."},
+        {t:"Qpwoeirut And The City", c:"1706", x:"C", r:1400, d:"Hard", meta:"<code>1706C</code> · rating 1400 · 16,312 solved · Prefix and suffix DP over even/odd positions separately, then joined."},
+        {t:"Find the Different Ones!", c:"1927", x:"D", r:1300, d:"Medium", meta:"<code>1927D</code> · rating 1300 · 35,888 solved · Precompute, for every i, the last index differing from it — a one-line prefix DP answering all queries."},
+    ]
+  },
+  {
+    id:"balance", accent:"--rung-3", title:"Balance-as-State — Grids, Paths & Bracket Sequences",
+    note:"The state is a running balance or coordinate rather than a flag: grid position, bracket depth, flip count. Same recurrence, wider state, and the bound on the state is what makes it feasible.",
+    items:[
+        {t:"Binary Path", c:"1937", x:"B", r:1300, d:"Medium", meta:"<code>1937B</code> · rating 1300 · 17,625 solved · Path DP on a 2×n grid — commit to the row-switch column, then compare strings."},
+        {t:"Coin Rows", c:"1555", x:"C", r:1300, d:"Medium", meta:"<code>1555C</code> · rating 1300 · 24,524 solved · Two-row coin grid: dp over the switch column, minimize the opponent's best."},
+        {t:"Arrow Path", c:"1948", x:"C", r:1300, d:"Medium", meta:"<code>1948C</code> · rating 1300 · 21,625 solved · BFS/DP where the state is (cell, parity of move) — the arrow flips between steps."},
+        {t:"Cost of a Bracket Sequence", c:"2233", x:"C", r:1400, d:"Hard", meta:"<code>2233C</code> · rating 1400 · 9,663 solved · Bracket sequence cost with depth as the state; greedy on depth is the collapsed DP."},
+        {t:"Sub-RBS (Easy Version)", c:"2190", x:"B1", r:1400, d:"Hard", meta:"<code>2190B1</code> · rating 1400 · 11,678 solved · Running RBS balance as the DP state — the classic prefix-balance invariant."},
+        {t:"We Be Flipping (Hard Version)", c:"2229", x:"C2", r:1400, d:"Hard", meta:"<code>2229C2</code> · rating 1400 · 8,848 solved · Flip DP: the state is the parity of flips applied so far at position i."},
+    ]
+  },
+  {
+    id:"tree", accent:"--rung-4", title:"Tree, Cycle & Graph-Structure DP",
+    note:"The index becomes a node. Post-order for subtree aggregates, root-down for path values, cycle decomposition for permutations. Recursion depth is the usual gotcha — go iterative if the constraints allow n = 2·10⁵.",
+    items:[
+        {t:"Village Guilds", c:"2238", x:"C", r:1400, d:"Hard", meta:"<code>2238C</code> · rating 1400 · 9,258 solved · Subtree aggregation over a forest — post-order DP, one value per node."},
+        {t:"Rae Taylor and Trees (easy version)", c:"2171", x:"D", r:1400, d:"Hard", meta:"<code>2171D</code> · rating 1400 · 12,490 solved · Tree + DSU with a binary-searched threshold; the DP is the subtree merge."},
+        {t:"Kirei Attacks the Estate", c:"2114", x:"E", r:1400, d:"Hard", meta:"<code>2114E</code> · rating 1400 · 14,540 solved · Root-to-node DP carrying min and max down each path."},
+        {t:"Anji's Binary Tree", c:"1900", x:"C", r:1300, d:"Medium", meta:"<code>1900C</code> · rating 1300 · 15,446 solved · Classic tree DP: cost of reaching a leaf, minimized over children."},
+        {t:"Copil Copac Draws Trees", c:"1830", x:"A", r:1400, d:"Hard", meta:"<code>1830A</code> · rating 1400 · 21,667 solved · DP on depth — the answer is the number of times the edge order breaks along a root path."},
+        {t:"White-Black Balanced Subtrees", c:"1676", x:"G", r:1300, d:"Medium", meta:"<code>1676G</code> · rating 1300 · 26,294 solved · Count black/white per subtree; textbook post-order accumulation."},
+        {t:"Disappearing Permutation", c:"2086", x:"C", r:1300, d:"Medium", meta:"<code>2086C</code> · rating 1300 · 16,639 solved · Permutation as a functional graph — decompose into cycles, then DP per cycle."},
+    ]
+  },
+  {
+    id:"counting", accent:"--rung-5", title:"Counting & Combinatorial DP",
+    note:"Sum instead of max. The recurrences look identical to the optimizing versions, but the failure mode changes: double-counting and modular arithmetic, not a wrong greedy.",
+    items:[
+        {t:"0mar and Alternating Sums", c:"2246", x:"C", r:1400, d:"Hard", meta:"<code>2246C</code> · rating 1400 · 8,757 solved · Alternating-sum count — split by parity of position and combine binomially."},
+        {t:"Non-Descending Arrays", c:"2144", x:"C", r:1300, d:"Medium", meta:"<code>2144C</code> · rating 1300 · 15,862 solved · Count arrays that stay non-descending — multiply independent per-position choices."},
+        {t:"Make it Alternating", c:"1879", x:"C", r:1300, d:"Medium", meta:"<code>1879C</code> · rating 1300 · 29,338 solved · Count maximum-length alternating subsequences: product over blocks of equal characters."},
+        {t:"Torn Lucky Ticket", c:"1895", x:"C", r:1400, d:"Hard", meta:"<code>1895C</code> · rating 1400 · 13,313 solved · Count pairs by (length, digit-sum) buckets — a counting DP over a 2D key."},
+        {t:"Little Alawn's Puzzle", c:"1534", x:"C", r:1300, d:"Medium", meta:"<code>1534C</code> · rating 1300 · 14,030 solved · Count independent cycles in a permutation pair — the answer is 2^(cycles)."},
+        {t:"Yet Another Problem About Pairs Satisfying an Inequality", c:"1703", x:"F", r:1300, d:"Medium", meta:"<code>1703F</code> · rating 1300 · 32,518 solved · Count pairs satisfying an inequality — BIT over a transformed key."},
+        {t:"Triple Operations", c:"1999", x:"E", r:1300, d:"Medium", meta:"<code>1999E</code> · rating 1300 · 24,368 solved · Precompute the cost for every value once, then prefix-sum the queries."},
+    ]
+  },
+  {
+    id:"knapsack", accent:"--rung-6", title:"Knapsack & Bounded-Choice DP",
+    note:"'Reach exactly X' / 'minimum cost for X' with an item set or an operation budget. The extra dimension (ops used, remainder, length) is what separates this band from the 1000–1200 one.",
+    items:[
+        {t:"I Hate 1111", c:"1526", x:"B", r:1400, d:"Hard", meta:"<code>1526B</code> · rating 1400 · 37,858 solved · Coin problem on {11, 111} — reduce mod 11, bound the small denomination, done."},
+        {t:"Bridge Renovation", c:"2038", x:"L", r:1400, d:"Hard", meta:"<code>2038L</code> · rating 1400 · 8,400 solved · Bounded enumeration over how many long bridges get cut — brute-force knapsack."},
+        {t:"Increase Subarray Sums", c:"1644", x:"C", r:1400, d:"Hard", meta:"<code>1644C</code> · rating 1400 · 15,186 solved · dp over (subarray length, operations used) — the two-dimensional version of the 1D max-subarray."},
+        {t:"Mathematical Problem", c:"1986", x:"D", r:1400, d:"Hard", meta:"<code>1986D</code> · rating 1400 · 18,313 solved · Partition the digit string into operands; brute force the split, DP the value."},
+        {t:"Kousuke's Assignment", c:"2033", x:"D", r:1300, d:"Medium", meta:"<code>2033D</code> · rating 1300 · 18,658 solved · Segment partition with prefix sums: dp[i] = max(dp[i-1], dp[j]+1) over zero-sum segments."},
+    ]
+  },
+  {
+    id:"setstate", accent:"--rung-7", title:"Bitmask, Set-State & Game DP",
+    note:"State is a set (or a game position), not an index. Bitmask when n ≲ 20 or the values are bit-decomposable; minimax when the problem has two players and you need to know who is forced to move.",
+    items:[
+        {t:"Secret message", c:"2194", x:"C", r:1300, d:"Medium", meta:"<code>2194C</code> · rating 1300 · 11,798 solved · Bit-decompose the constraint — the state is the mask of satisfied bits."},
+        {t:"Vampiric Powers, anyone?", c:"1847", x:"C", r:1400, d:"Hard", meta:"<code>1847C</code> · rating 1400 · 15,034 solved · Track the set of reachable prefix-XOR values; classic XOR set-state DP."},
+        {t:"Getting Zero", c:"1661", x:"B", r:1300, d:"Medium", meta:"<code>1661B</code> · rating 1300 · 21,236 solved · BFS/DP over reachable values under a small operation set — bounded state space."},
+        {t:"Product Queries", c:"2193", x:"E", r:1300, d:"Medium", meta:"<code>2193E</code> · rating 1300 · 16,407 solved · Shortest path over a value-state graph (multiply/divide transitions)."},
+        {t:"Brand New Tatar TV Show", c:"2236", x:"D", r:1300, d:"Medium", meta:"<code>2236D</code> · rating 1300 · 12,985 solved · Game with a binary-searched parameter — decide who wins each position."},
+        {t:"Annoying Game", c:"2158", x:"C", r:1400, d:"Hard", meta:"<code>2158C</code> · rating 1400 · 11,975 solved · Minimax on a small game state; find the invariant that decides the winner."},
+        {t:"Game on Permutation", c:"1860", x:"C", r:1400, d:"Hard", meta:"<code>1860C</code> · rating 1400 · 16,021 solved · Game on a permutation: a position is losing iff no smaller-value winning position precedes it."},
+    ]
+  },
+  {
+    id:"collapse", accent:"--rung-8", title:"Greedy-DP Collapse — Sort, Then Sweep",
+    note:"These are tagged dp because the DP is the *proof*. Write dp[i] = best over j < i, notice the argmax is always the same j after sorting, and the O(n²) becomes an O(n log n) sweep. Do not skip the proof step — guessing here is how you lose 50 points.",
+    items:[
+        {t:"Maximize the Score", c:"2248", x:"C", r:1300, d:"Medium", meta:"<code>2248C</code> · rating 1300 · 9,320 solved · Pair the sorted array from both ends; the exchange argument is the DP."},
+        {t:"Stamina and Tasks", c:"2208", x:"C", r:1300, d:"Medium", meta:"<code>2208C</code> · rating 1300 · 12,847 solved · Schedule under a stamina budget — sort by the derived key, sweep."},
+        {t:"Double Perspective", c:"2129", x:"A", r:1300, d:"Medium", meta:"<code>2129A</code> · rating 1300 · 19,132 solved · Sort edges, union greedily; the DP justification is the cycle property."},
+        {t:"Array and Operations", c:"1618", x:"D", r:1300, d:"Medium", meta:"<code>1618D</code> · rating 1300 · 21,152 solved · Sort, pair the largest k, sweep the remainder."},
+        {t:"Strange Birthday Party", c:"1470", x:"A", r:1300, d:"Medium", meta:"<code>1470A</code> · rating 1300 · 31,099 solved · Sort both sides and match greedily — two-pointer over a sorted DP frontier."},
+        {t:"Get an Even String", c:"1660", x:"C", r:1300, d:"Medium", meta:"<code>1660C</code> · rating 1300 · 22,328 solved · Greedy pairing of equal characters, left to right; dp[i] collapses to a set membership test."},
+        {t:"Strong Password", c:"1845", x:"C", r:1400, d:"Hard", meta:"<code>1845C</code> · rating 1400 · 17,177 solved · Greedy subsequence match — the DP frontier is a single pointer."},
+        {t:"Reverse String", c:"1553", x:"B", r:1300, d:"Medium", meta:"<code>1553B</code> · rating 1300 · 15,613 solved · Bounded brute force over the reversal center; the state count is what makes it legal."},
+    ]
+  },
+  {
+    id:"accel", accent:"--rung-9", title:"Two-Pointer & DS-Accelerated DP",
+    note:"The recurrence is easy, the transition range is the problem. A monotone window, a BIT, or a sorted multiset turns dp[i] = f(dp[j..i-1]) from O(n) per step into O(1) or O(log n). Last section for a reason.",
+    items:[
+        {t:"Masha and the Garland", c:"2244", x:"E", r:1400, d:"Hard", meta:"<code>2244E</code> · rating 1400 · 8,567 solved · String DP with a data structure maintaining the transition range."},
+        {t:"Seating Arrangement (Easy Version)", c:"2232", x:"C1", r:1300, d:"Medium", meta:"<code>2232C1</code> · rating 1300 · 12,277 solved · Binary search the answer, then a two-pointer feasibility DP."},
+        {t:"It All Went Sideways", c:"2227", x:"E", r:1400, d:"Hard", meta:"<code>2227E</code> · rating 1400 · 10,036 solved · Binary search plus a data structure over the DP frontier."},
+        {t:"Range Operation", c:"2169", x:"C", r:1300, d:"Medium", meta:"<code>2169C</code> · rating 1300 · 13,525 solved · Two pointers over a range-operation window."},
+        {t:"Hossam and Friends", c:"1771", x:"B", r:1400, d:"Hard", meta:"<code>1771B</code> · rating 1400 · 22,928 solved · Two pointers computing, for each left end, the furthest valid right end — then suffix-sum it."},
+        {t:"2^Sort", c:"1692", x:"G", r:1400, d:"Hard", meta:"<code>1692G</code> · rating 1400 · 28,250 solved · Monotone two-pointer window over a derived array."},
+        {t:"Complex Market Analysis", c:"1609", x:"C", r:1400, d:"Hard", meta:"<code>1609C</code> · rating 1400 · 10,568 solved · Run-length DP over maximal blocks, joined with two pointers."},
+    ]
+  },
+];
+
+const tocEl = document.getElementById('toc');
+const ladderEl = document.getElementById('ladder');
+let allKeys = [];
+
+DATA.forEach((section, idx) => {
+  const accentVar = `var(${section.accent})`;
+
+  const a = document.createElement('a');
+  a.href = `#${section.id}`;
+  a.innerHTML = `<span class="toc-num">${String(idx+1).padStart(2,'0')}</span><span class="toc-dot" style="background:${accentVar}"></span>${section.title}`;
+  tocEl.appendChild(a);
+
+  const sec = document.createElement('section');
+  sec.className = 'pattern';
+  sec.id = section.id;
+  sec.style.setProperty('--accent', accentVar);
+
+  const items = section.items.map(p => {
+    const key = p.c + p.x;
+    allKeys.push(key);
+    const url = `https://codeforces.com/problemset/problem/${p.c}/${p.x}`;
+    return `<li><div class="problem-row" data-slug="${key}">
+      <input type="checkbox" data-slug="${key}" aria-label="Mark ${p.t} as solved">
+      <div class="problem-main">
+        <div class="problem-title-line">
+          <a class="problem-title" href="${url}" target="_blank" rel="noopener">${p.t}</a>
+          <span class="diff ${p.d}">${p.r}</span>
+        </div>
+        <div class="problem-meta">${p.meta}</div>
+      </div>
+    </div></li>`;
+  }).join('');
+
+  sec.innerHTML = `
+    <div class="pattern-head">
+      <span class="pattern-num">${String(idx+1).padStart(2,'0')}</span>
+      <h2>${section.title}</h2>
+    </div>
+    <p class="pattern-note">${section.note}</p>
+    <p class="rung-label">${section.items.length} problems</p>
+    <ul class="problems">${items}</ul>
+  `;
+  ladderEl.appendChild(sec);
+});
+
+const STORAGE_KEY = 'cfDpLadderProgress_1300to1400';
+function loadDone(){
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
+  catch(e){ return new Set(); }
+}
+function saveDone(done){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...done])); } catch(e){}
+}
+let done = loadDone();
+
+function updateProgress(){
+  const total = allKeys.length;
+  const solved = allKeys.filter(k => done.has(k)).length;
+  document.getElementById('progress-label').textContent = `${solved} / ${total} solved`;
+  document.getElementById('progress-fill').style.width = total ? `${(solved/total)*100}%` : '0%';
+}
+
+document.querySelectorAll('input[type="checkbox"][data-slug]').forEach(cb => {
+  const key = cb.dataset.slug;
+  if (done.has(key)) {
+    cb.checked = true;
+    const row = cb.closest('.problem-row');
+    if (row) row.classList.add('done');
+  }
+  cb.addEventListener('change', () => {
+    if (cb.checked) done.add(key); else done.delete(key);
+    saveDone(done);
+    const row = cb.closest('.problem-row');
+    if (row) row.classList.toggle('done', cb.checked);
+    updateProgress();
+  });
+});
+
+updateProgress();
+</script>
